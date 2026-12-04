@@ -653,7 +653,52 @@ function updateDetailOrbits(time=0){
  }
 }
 
-function editNode(nodeId){const n=byId(nodeId);if(!n)return;dialog('Edit bubble',`Manage “${n.title}”.`,d=>{const name=field('Idea name',n.title),desc=field('Description',n.description||'','textarea'),color=colorPicker(n.color),size=el('select');size.style.cssText='padding:10px;border-radius:10px;background:#111b34;color:white;border:1px solid #56658b';for(const [v,t] of [['.7','Extra small'],['.85','Small'],['1','Normal'],['1.25','Large'],['1.4','Extra large']]){const o=el('option','',t);o.value=v;size.append(o)}size.value=String([.7,.85,1,1.25,1.4].reduce((a,b)=>Math.abs(b-n.size)<Math.abs(a-n.size)?b:a,1));d.append(name.box,desc.box,color.wrap,el('p','help-text','Bubble size'),size);actions(d,()=>{const title=name.input.value.trim();if(!title)return toast('A title is required');change(()=>{n.title=title;n.description=desc.input.value.slice(0,2000);n.color=color.get();n.size=Math.max(.7,Math.min(1.4,Number(size.value)||1))},'Bubble updated');close()});const lower=el('div','dialog-section');lower.append(btn('＋ Detail sub-node','soft-button',()=>{close();addSubnode(nodeId)}),document.createTextNode(' '),btn('Duplicate branch','soft-button',()=>{duplicate(nodeId);close()}),document.createTextNode(' '),btn('Move branch','soft-button',()=>{close();moveNode(nodeId)}),document.createTextNode(' '),btn('Connections','soft-button',()=>{close();connections(nodeId)}));const remove=btn('Delete bubble & descendants','danger-button',()=>{const count=descendants(nodeId).size-1;if(!confirm(`Delete “${n.title}” and ${count} nested idea(s)? You can undo this until you leave the page.`))return;change(()=>{const ids=descendants(nodeId);state.nodes=state.nodes.filter(x=>!ids.has(x.id));state.subnodes=state.subnodes.filter(x=>!ids.has(x.ownerId));state.links=state.links.filter(l=>!ids.has(l.from)&&!ids.has(l.to));if(ids.has(state.currentId))state.currentId=n.parentId},'Bubble deleted — Undo available');close()});remove.style.marginTop='12px';lower.append(el('br'),remove);d.append(lower)})}
+
+/* Safely turn an accidentally created regular bubble into a detail sub-node.
+   The user chooses its owner and explicitly approves; preserve notes and description. */
+function convertBubbleToSubnode(nodeId){
+ const node=byId(nodeId);if(!node)return;
+ const count=descendants(nodeId).size;
+ const links=state.links.filter(l=>l.from===nodeId||l.to===nodeId).length;
+ if(count!==1||links){
+  dialog('Convert to sub-node','This bubble has '+(count-1)+' child bubble(s) and '+links+' relationship(s). Converting it would break those links or hide its children.',d=>{
+   d.append(el('p','help-text','Only regular bubbles without children or relationships can be converted safely. You can move the branch instead, or reorganize its children first.'));
+   actions(d,()=>{close();moveNode(nodeId)},'Move branch instead');
+  });return;
+ }
+ dialog('Convert bubble to detail sub-node','The content will be retained as an information bubble visible only inside its new owner. This removes the regular bubble from Home or its parent map.',d=>{
+  const ownerField=el('select','stage4-select');ownerField.setAttribute('aria-label','Choose the information bubble owner');
+  const empty=el('option','','Choose the bubble that should own this information');empty.value='';ownerField.append(empty);
+  for(const destination of state.nodes){
+   if(destination.id===nodeId)continue;
+   const option=el('option','',getPath(destination.id).map(x=>x.title).join(' / '));
+   option.value=destination.id;ownerField.append(option);
+  }
+  // Preselect the existing parent when converting a child bubble; otherwise require explicit choice.
+  if(node.parentId&&byId(node.parentId))ownerField.value=node.parentId;
+  const contents=[node.description||'',state.notes[node.id]||''].filter(Boolean).join('\n\n');
+  const preview=el('div','dialog-section');
+  preview.append(el('strong','','Information to preserve'),el('p','help-text','Title: '+node.title),el('p','help-text','Content: '+(contents?contents.slice(0,350)+(contents.length>350?'…':''):'No body text yet; you can add it after converting.')));
+  const note=el('p','help-text','This action can be undone with the normal Undo control until you leave or reload the page.');
+  d.append(el('p','help-text','New owner (open that bubble to see the smaller floating sub-node):'),ownerField,preview,note);
+  actions(d,()=>{
+   const owner=byId(ownerField.value);
+   if(!owner)return toast('Choose a destination bubble first');
+   if(!byId(nodeId))return toast('Source bubble is no longer available');
+   if(!window.confirm('Convert "'+node.title+'" into a detail sub-node inside "'+owner.title+'"? Existing text will be kept.'))return;
+   const sub={id:id(),ownerId:owner.id,title:node.title.slice(0,100),body:contents.slice(0,500000)};
+   const ok=change(()=>{
+    state.subnodes.push(sub);
+    state.nodes=state.nodes.filter(n=>n.id!==nodeId);
+    delete state.notes[nodeId];
+    if(state.currentId===nodeId)state.currentId=owner.id;
+   },'Bubble converted to an owner-only detail sub-node');
+   if(ok)close();
+  },'Convert to detail sub-node');
+ });
+}
+
+function editNode(nodeId){const n=byId(nodeId);if(!n)return;dialog('Edit bubble',`Manage “${n.title}”.`,d=>{const name=field('Idea name',n.title),desc=field('Description',n.description||'','textarea'),color=colorPicker(n.color),size=el('select');size.style.cssText='padding:10px;border-radius:10px;background:#111b34;color:white;border:1px solid #56658b';for(const [v,t] of [['.7','Extra small'],['.85','Small'],['1','Normal'],['1.25','Large'],['1.4','Extra large']]){const o=el('option','',t);o.value=v;size.append(o)}size.value=String([.7,.85,1,1.25,1.4].reduce((a,b)=>Math.abs(b-n.size)<Math.abs(a-n.size)?b:a,1));d.append(name.box,desc.box,color.wrap,el('p','help-text','Bubble size'),size);actions(d,()=>{const title=name.input.value.trim();if(!title)return toast('A title is required');change(()=>{n.title=title;n.description=desc.input.value.slice(0,2000);n.color=color.get();n.size=Math.max(.7,Math.min(1.4,Number(size.value)||1))},'Bubble updated');close()});const lower=el('div','dialog-section');lower.append(el('p','help-text','Regular bubble — visible on its parent map. Detail sub-nodes appear only when their owner is opened.'),btn('Convert to detail sub-node','soft-button',()=>convertBubbleToSubnode(nodeId)),document.createTextNode(' '),btn('＋ Detail sub-node','soft-button',()=>{close();addSubnode(nodeId)}),document.createTextNode(' '),btn('Duplicate branch','soft-button',()=>{duplicate(nodeId);close()}),document.createTextNode(' '),btn('Move branch','soft-button',()=>{close();moveNode(nodeId)}),document.createTextNode(' '),btn('Connections','soft-button',()=>{close();connections(nodeId)}));const remove=btn('Delete bubble & descendants','danger-button',()=>{const count=descendants(nodeId).size-1;if(!confirm(`Delete “${n.title}” and ${count} nested idea(s)? You can undo this until you leave the page.`))return;change(()=>{const ids=descendants(nodeId);state.nodes=state.nodes.filter(x=>!ids.has(x.id));state.subnodes=state.subnodes.filter(x=>!ids.has(x.ownerId));state.links=state.links.filter(l=>!ids.has(l.from)&&!ids.has(l.to));if(ids.has(state.currentId))state.currentId=n.parentId},'Bubble deleted — Undo available');close()});remove.style.marginTop='12px';lower.append(el('br'),remove);d.append(lower)})}
 function getPath(nodeId){const out=[],seen=new Set();let n=byId(nodeId);while(n&&!seen.has(n.id)){out.unshift(n);seen.add(n.id);n=byId(n.parentId)}return out}
 function connections(nodeId){const n=byId(nodeId);if(!n)return;dialog('Connections',`Label relationships for “${n.title}”. Links can go across projects.`,d=>{const list=el('div');const update=()=>{list.replaceChildren();const all=state.links.filter(l=>l.from===nodeId||l.to===nodeId);if(!all.length)list.append(el('p','help-text','No labelled relationships yet.'));for(const l of all){const other=byId(l.from===nodeId?l.to:l.from),row=el('div','rel-row'),txt=el('div');txt.append(el('strong','',other?.title||'Unknown bubble'),el('small','',l.label||'Related'));const acts=el('div','rel-actions');acts.append(btn('Go', '',()=>{close();goTo(other?.id)}),btn('Edit','',()=>{const v=prompt('Relationship label:',l.label);if(v!==null)change(()=>l.label=v.trim().slice(0,90),'Link updated');close();connections(nodeId)}),btn('×','',()=>{change(()=>state.links=state.links.filter(x=>x.id!==l.id),'Link removed');update()}));row.append(txt,acts);list.append(row)}};update();d.append(list);const section=el('div','dialog-section');section.append(el('h3','','New relationship'));const to=el('select'),label=field('Relationship label (e.g. allies with)');to.style.cssText='width:100%;padding:11px;background:#111b34;color:white;border:1px solid #56658b;border-radius:10px';for(const other of state.nodes){if(other.id===nodeId)continue;const opt=el('option','',getPath(other.id).map(x=>x.title).join(' / '));opt.value=other.id;to.append(opt)}section.append(to,label.box,btn('Add connection','primary-button',()=>{if(!to.value)return toast('No other bubble to link');if(state.links.some(l=>(l.from===nodeId&&l.to===to.value)||(l.to===nodeId&&l.from===to.value)))return toast('These bubbles are already linked');change(()=>state.links.push({id:id(),from:nodeId,to:to.value,label:label.input.value.trim().slice(0,90),color:'#d5a1ee'}),'Relationship created');label.input.value='';update()}));d.append(section)})}
 function goTo(id){if(!id||!byId(id))return;state.currentId=id;state.pan={x:0,y:0,k:1};render()}

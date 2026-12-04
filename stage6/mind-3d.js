@@ -48,6 +48,7 @@ function mount(opts){
  tools.append(add);
  if(opts.parent){
   tools.append(button('ⓘ Detail sub-node','mind3d-action',()=>opts.onAddDetail(opts.parent.id)));
+  tools.append(button('✎ Notes','mind3d-action',()=>opts.onNotes(opts.parent.id)));
   tools.append(button('✎ Edit idea','mind3d-action',()=>opts.onEdit(opts.parent.id)));
   tools.append(button('← Back','mind3d-action',opts.onBack));
  }
@@ -119,7 +120,7 @@ function mount(opts){
   for(const sub of opts.details.slice(0,80))connect(opts.parent.id,sub.id,false,'#b3d6d4');
  }
  for(const link of opts.links||[])connect(link.from,link.to,true,link.color);
- let width=0,height=0,raf=0,dead=false,dragging=false;
+ let width=0,height=0,raf=0,dead=false;
  const view={yaw:-.26,pitch:.12,zoom:1,pointers:new Map(),start:undefined};
  const updateSize=()=>{
   const r=stage.getBoundingClientRect();width=Math.max(200,r.width);height=Math.max(260,r.height);
@@ -179,7 +180,7 @@ function mount(opts){
   if(e.pointerType==='mouse'&&e.button!==0)return;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{stage.setPointerCapture(e.pointerId)}catch(_){}
-  if(pointers.size===1){view.start={x:e.clientX,y:e.clientY,yaw:view.yaw,pitch:view.pitch};dragging=false}
+  if(pointers.size===1){view.start={x:e.clientX,y:e.clientY,yaw:view.yaw,pitch:view.pitch}}
   if(pointers.size===2){
    const [a,b]=[...pointers.values()];
    view.start={distance:Math.max(5,gap(a,b)),zoom:view.zoom};
@@ -194,7 +195,6 @@ function mount(opts){
    view.zoom=bound(view.start.zoom*gap(a,b)/view.start.distance,.48,2.3);draw(performance.now());
   }else if(view.start){
    const dx=e.clientX-view.start.x,dy=e.clientY-view.start.y;
-   if(Math.hypot(dx,dy)>2)dragging=true;
    view.yaw=view.start.yaw+dx*.0062;
    view.pitch=bound(view.start.pitch+dy*.0055,-1.25,1.25);
    draw(performance.now());
@@ -225,7 +225,6 @@ function mount(opts){
   else handled=false;
   if(handled){e.preventDefault();draw(performance.now())}
  });
- if(typeof ResizeObserver==='undefined')window.addEventListener('resize',updateSize);
  // The renderer never alters notes, bubbles, or storage. The host owns all data changes.
  mounted={dispose:()=>{dead=true;if(raf)cancelAnimationFrame(raf);observer?.disconnect();if(!observer)window.removeEventListener('resize',updateSize);}};
  updateSize();if(opts.motion&&!document.hidden)schedule();

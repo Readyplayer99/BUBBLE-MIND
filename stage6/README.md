@@ -36,3 +36,9 @@ Stage 6 is NOT a galaxy simulator or space game. Its design metaphor is **seeing
 
 ## Development rule
 Never overwrite completed stages or the original app. Build, test, and modify Stage 6 independently.
+
+## Tester feedback
+- **Give Feedback** is available in the desktop header and in the compact mobile ☰ menu.
+- Clicking it opens the user's email application using `mailto:` addressed to `readyplayer99suport@gmail.com`, with subject `Bubble Mind Stage 6 Beta Feedback` and brief bug/suggestion questions.
+- The app does not send email automatically or upload the tester's mind-map data or API key. The tester reviews and sends the draft themselves and may attach screenshots.
+- If a device has no default email application configured, testers can email the support address manually.

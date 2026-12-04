@@ -1,4 +1,4 @@
-const CACHE='bubble-mind-stage6-v1';
+const CACHE='bubble-mind-stage6-v2';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./mind-3d.css?v=1','./mind-3d.js?v=1','./story-studio.css?v=6','./story-studio.js?v=6','./openrouter-model-picker.js','./openrouter-model-picker.css','./icon.svg'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));

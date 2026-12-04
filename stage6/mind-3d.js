@@ -130,6 +130,8 @@ function mount(opts){
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(updateSize):null;
  if(observer)observer.observe(stage);
  else window.addEventListener('resize',updateSize);
+ const onVisibility=()=>{if(!document.hidden){draw(performance.now());if(opts.motion)schedule()}};
+ document.addEventListener('visibilitychange',onVisibility);
  const project=(point,t,seed,kind)=>{
   let {x,y,z}=point;
   if(opts.motion&&!document.hidden){
@@ -226,7 +228,7 @@ function mount(opts){
   if(handled){e.preventDefault();draw(performance.now())}
  });
  // The renderer never alters notes, bubbles, or storage. The host owns all data changes.
- mounted={dispose:()=>{dead=true;if(raf)cancelAnimationFrame(raf);observer?.disconnect();if(!observer)window.removeEventListener('resize',updateSize);}};
+ mounted={dispose:()=>{dead=true;if(raf)cancelAnimationFrame(raf);observer?.disconnect();if(!observer)window.removeEventListener('resize',updateSize);document.removeEventListener('visibilitychange',onVisibility);}};
  updateSize();if(opts.motion&&!document.hidden)schedule();
 }
 function dispose(){mounted?.dispose();mounted=null}

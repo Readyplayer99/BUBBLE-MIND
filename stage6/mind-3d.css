@@ -1,3 +1,14 @@
+
+/* The 3D environment is a thoughtspace, not a starfield. */
+body.mind3d-active .bubble-world::before{display:none!important}
+body.mind3d-active .main-panel{padding-top:10px}
+body.mind3d-active .crumbs{margin-bottom:2px}
+body.mind3d-active .intro{margin:3px auto 0}
+body.mind3d-active .intro .eyebrow{margin-bottom:4px}
+body.mind3d-active .intro h1{font-size:clamp(20px,3vw,28px);line-height:1.15;margin-bottom:4px}
+body.mind3d-active .intro .sub{display:none}
+body.mind3d-active .bubble-world{padding:3px 0 10px;min-height:0}
+
 /* Stage 6 – Your mind, in 3 dimensions.
    A calm, dimensional thought canvas, not a galaxy or outer-space scene. */
 body.mind3d-active .ambient{opacity:.09;filter:blur(100px)}

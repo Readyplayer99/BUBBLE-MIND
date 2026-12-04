@@ -69,3 +69,9 @@ Future Stage 5 AI development will be optional and should require explicit user 
 - They do not appear on the Home galaxy or on ancestor/parent pages where the owner appears as a child bubble.
 - For example, Hero Story → Characters → Marcus Thomas the Third: his detail sub-nodes appear only after entering Marcus Thomas the Third.
 - Existing ownership IDs, notes, backups, and data are unchanged; this is strictly a presentation visibility update.
+
+## Converting a misplaced regular bubble to an owner-only detail
+- A small bubble on the Home galaxy may simply be an ordinary top-level idea, not an attached sub-node. Current rendering shows detail satellites only inside their owner's open page.
+- Open a regular bubble's edit menu and use **Convert to detail sub-node** to choose the owner and migrate the original description and notes safely.
+- Conversion is restricted to leaf bubbles without explicit relationship links. Otherwise the user is guided to move the branch rather than lose child structures.
+- Conversion asks for confirmation, uses the regular undoable change operation and does not modify earlier stages.

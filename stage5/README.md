@@ -63,3 +63,9 @@ Future Stage 5 AI development will be optional and should require explicit user 
 - Clicking the smaller bubble directly opens its information page. Detailed text is not rendered on the bubble itself.
 - Detail bubbles use slow independent orbital motion when Float is on; when motion is off or reduced-motion is preferred, they remain stationary and clickable.
 - Detail content storage, backup, import, and AI approval workflows are unchanged. Only the presentation changed.
+
+## Owner-only sub-node visibility
+- Detail sub-node bubbles only appear inside the **opened owner bubble's own page**, orbiting its central bubble.
+- They do not appear on the Home galaxy or on ancestor/parent pages where the owner appears as a child bubble.
+- For example, Hero Story → Characters → Marcus Thomas the Third: his detail sub-nodes appear only after entering Marcus Thomas the Third.
+- Existing ownership IDs, notes, backups, and data are unchanged; this is strictly a presentation visibility update.

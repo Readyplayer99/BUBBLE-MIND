@@ -1122,7 +1122,7 @@ function stopBubbleFloat(){
 }
 function startBubbleFloat(){
  stopBubbleFloat();
- if(!state.motion||reduced()||document.hidden||(homeScene&&state.homeStatic))return;
+ if(state.viewMode==='3d'||!state.motion||reduced()||document.hidden||(homeScene&&state.homeStatic))return;
  const home=[...refs.world.querySelectorAll('.empty-world .bubble-create.bubble-floating')];
  floatEls=home;
  const homeItemsSoft=home.map(el=>{const seed=floatHash(el.dataset.nodeId||el.textContent||'idea');return{el,phase:(seed%628)/100,speed:.22+(seed%23)/100}});

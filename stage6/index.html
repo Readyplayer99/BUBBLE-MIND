@@ -313,6 +313,13 @@ background-size:100% 100%,100% 100%,100% 100%,163px 173px,227px 193px,283px 239p
 .map-node .detail-orbit-bubble{z-index:9}
 .map-centre .detail-orbit-bubble{z-index:9}
 .home-free-slot .detail-orbit-bubble{z-index:9}
+
+/* Tester feedback is available in the desktop header and mobile tools menu. */
+.feedback-action{background:#263d59;border-color:#8ca9bf;color:#e2f3ff}
+.feedback-action:hover,.feedback-action:focus-visible{border-color:#b5ddf8;background:#355a76}
+@media(max-width:760px){
+ .top-actions #feedback-button{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -323,7 +330,7 @@ background-size:100% 100%,100% 100%,100% 100%,163px 173px,227px 193px,283px 239p
       <div class="brand"><div class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span></div><div><div class="brand-title">bubble mind<span class="brand-period">.</span></div><div class="brand-sub">EVERY IDEA HAS DEPTH · STAGE 6</div></div></div>
       <div class="top-actions">
         <button class="icon-action" id="motion-button" aria-label="Toggle floating motion" title="Toggle floating motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12c4-8 7 8 11 0s5-4 5 0"/></svg></button>
-        <button class="stage3-action" id="search-button" title="Search all bubbles and notes">Search</button><button class="stage3-action" id="outline-button" title="Open outline view">Outline</button><button class="stage3-action stage4-backup" id="backup-button" title="Back up, export, restore, and install">Backup &amp; Install</button><button class="stage3-action ai-top-action" id="story-studio-button" title="Chat, import documents and review suggested bubble maps">AI Chat</button><button class="header-create" id="new-button"><span aria-hidden="true">＋</span><span>New</span></button><button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-tools-panel" aria-label="Open tools menu" type="button">☰</button>
+        <button class="stage3-action" id="search-button" title="Search all bubbles and notes">Search</button><button class="stage3-action" id="outline-button" title="Open outline view">Outline</button><button class="stage3-action stage4-backup" id="backup-button" title="Back up, export, restore, and install">Backup &amp; Install</button><button class="stage3-action ai-top-action" id="story-studio-button" title="Chat, import documents and review suggested bubble maps">AI Chat</button><button class="stage3-action feedback-action" id="feedback-button" type="button" title="Email your comments or bug report to Bubble Mind support">Give Feedback</button><button class="header-create" id="new-button"><span aria-hidden="true">＋</span><span>New</span></button><button id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-tools-panel" aria-label="Open tools menu" type="button">☰</button>
       </div>
     </header>
     <div id="mobile-tools-panel" class="mobile-tools-panel" hidden aria-label="Bubble Mind tools"></div>
@@ -1347,6 +1354,32 @@ $('new-button').addEventListener('click',()=>addNode(state.currentId));
 $('search-button').addEventListener('click',openSearch);
 $('outline-button').addEventListener('click',openOutline);
 $('backup-button').addEventListener('click',openBackupManager);
+
+/* Beta testers open their own email app; feedback is never sent automatically. */
+const BETA_SUPPORT_EMAIL='readyplayer99suport@gmail.com';
+function openBetaFeedback(){
+ const subject='Bubble Mind Stage 6 Beta Feedback';
+ const body=[
+  'Hi Bubble Mind Support,',
+  '',
+  'Feedback type (Bug / Suggestion / Other):',
+  '',
+  'Device and browser:',
+  '',
+  'What were you trying to do?',
+  '',
+  'What happened?',
+  '',
+  'What would you like improved?',
+  '',
+  'Please attach a screenshot if it helps.',
+  '',
+  'Thanks!'
+ ].join('\n');
+ window.location.href='mailto:'+BETA_SUPPORT_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+}
+$('feedback-button').addEventListener('click',openBetaFeedback);
+
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Bubble Mind installed')});
 (function mobileTools(){
@@ -1356,6 +1389,7 @@ window.addEventListener('appinstalled',()=>{deferredInstall=null;toast('Bubble M
   ['Outline','outline-button'],
   ['Backup & Install','backup-button'],
   ['AI Chat','story-studio-button'],
+  ['Give Feedback','feedback-button'],
   ['Toggle all floating','motion-button']
  ];
  function closeMobileMenu(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.textContent='☰'}

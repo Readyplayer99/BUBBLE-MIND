@@ -1,0 +1,38 @@
+
+/* Stage 5: dedicated full-screen AI chat, independent from the bubble map */
+.overlay:has(.unified-dialog){inset:0!important;padding:0!important;margin:0!important;background:#080f22!important;align-items:stretch!important;justify-content:stretch!important}
+.overlay .dialog.unified-dialog{position:fixed!important;inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;box-sizing:border-box!important;background:linear-gradient(160deg,#111e38,#081224 68%)!important;color:#eef4ff!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important}
+.unified-dialog>.unified-app-toolbar{height:56px;min-height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid #8fa4cd4f;background:#152541;flex:none}
+.unified-app-toolbar strong{font-size:17px;letter-spacing:-.3px}
+.unified-app-toolbar button{min-height:36px;padding:7px 12px;font-size:12px}
+.unified-dialog>h2,.unified-dialog>.dialog-sub{display:none}
+.unified-dialog>.unified-settings{margin:9px 14px 0;max-height:40dvh;overflow:auto;flex:none;z-index:3}
+.unified-dialog>.unified-history{flex:1 1 auto;min-height:0;max-height:none!important;border:0;border-radius:0;background:none;margin:0;padding:20px clamp(13px,7vw,100px);gap:16px;overflow:auto;overscroll-behavior:contain}
+.unified-dialog>.unified-history .unified-message{max-width:min(86%,780px);font-size:14px;padding:12px 15px;line-height:1.7}
+.unified-dialog>.unified-work{flex:0 1 auto;max-height:50dvh;overflow:auto;margin:0 clamp(12px,7vw,100px)}
+.unified-dialog>.unified-work:empty{display:none}
+.unified-dialog>textarea.unified-input{margin:8px clamp(12px,7vw,100px) 0;width:calc(100% - 2*clamp(12px,7vw,100px));max-height:140px;min-height:65px;flex:none}
+.unified-dialog>input.unified-file{margin:7px clamp(12px,7vw,100px) 0;width:calc(100% - 2*clamp(12px,7vw,100px));flex:none}
+.unified-dialog>.unified-help,.unified-dialog>.unified-send-note,.unified-dialog>.unified-status{margin:5px clamp(12px,7vw,100px);flex:none;font-size:11px;line-height:1.45}
+.unified-dialog>.unified-send-note{color:#a5bad8}
+.unified-dialog>.unified-buttons{padding:6px clamp(12px,7vw,100px);flex:none}
+.unified-dialog>.unified-buttons button{min-height:38px}
+.unified-dialog>.unified-options{padding:0 clamp(12px,7vw,100px) 8px;flex:none}
+.unified-remember{display:flex;align-items:center;gap:8px;font-size:13px;color:#e9f3ff;margin:8px 0}
+.unified-remember input{accent-color:#9cbcf2}
+.unified-security{font-size:11px;line-height:1.55;color:#c9c2ae;margin:8px 0}
+.unified-send-note{font-size:11px;color:#a9bfdf}
+@media(max-width:760px){
+ .unified-dialog>.unified-app-toolbar{height:50px;min-height:50px;padding:6px 9px}
+ .unified-app-toolbar button{padding:6px 8px;min-height:36px}
+ .unified-dialog>.unified-history{padding:12px 9px;gap:11px}
+ .unified-dialog>.unified-history .unified-message{max-width:94%;font-size:13px;padding:10px 12px}
+ .unified-dialog>.unified-settings{margin:6px 8px 0}
+ .unified-dialog>.unified-work{margin:0 8px;max-height:40dvh}
+ .unified-dialog>textarea.unified-input{margin:5px 8px 0;width:calc(100% - 16px);min-height:60px}
+ .unified-dialog>input.unified-file{margin:4px 8px 0;width:calc(100% - 16px);font-size:11px}
+ .unified-dialog>.unified-help,.unified-dialog>.unified-send-note,.unified-dialog>.unified-status{margin:3px 8px;font-size:10px}
+ .unified-dialog>.unified-buttons{padding:4px 8px}
+ .unified-dialog>.unified-buttons button{flex:1 1 auto;font-size:11px;padding:6px 8px}
+ .unified-dialog>.unified-options{padding:2px 8px 5px}
+}
